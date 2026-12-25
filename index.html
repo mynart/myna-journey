@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pulse, Ink &amp; Bloom — Mysha Namirah Fawnia</title>
+
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans / Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           DESIGN TOKENS & MUSEUM THEME VARIABLES
+        ========================================================= */
+        :root {
+            --ease-museum: cubic-bezier(0.22, 1, 0.36, 1);
+            --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+            /* Light Gallery Mode (Default Warm Museum Paper) */
+            --bg: #FAF8F5;
+            --bg-elevated: #FFFFFF;
+            --bg-mat: #F2EFE9;
+            --glass: rgba(250, 248, 245, 0.82);
+            --text: #1A1816;
+            --text-muted: #666059;
+            --text-subtle: #8C857D;
+            --border: rgba(26, 24, 22, 0.11);
+            --border-strong: rgba(26, 24, 22, 0.24);
+            --accent: #A62C3C;
+            --shadow-frame: 0 24px 60px -18px rgba(26, 24, 22, 0.16), 0 8px 20px -8px rgba(26, 24, 22, 0.08);
+            --grain-opacity: 0.032;
+        }
+
+        html.dark {
+            /* Dark Exhibition Mode */
+            --bg: #0F0E0D;
+            --bg-elevated: #171614;
+            --bg-mat: #1E1C1A;
+            --glass: rgba(15, 14, 13, 0.82);
+            --text: #F2EFEA;
+            --text-muted: #A9A29A;
+            --text-subtle: #78726B;
+            --border: rgba(242, 239, 234, 0.12);
+            --border-strong: rgba(242, 239, 234, 0.28);
+            --accent: #E25C8E;
+            --shadow-frame: 0 28px 70px -16px rgba(0, 0, 0, 0.62), 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+            --grain-opacity: 0.045;
+        }
+
+        /* =========================================================
+           BASE RESET & TYPOGRAPHY
+        ========================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 16px;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.65s var(--ease-museum), color 0.65s var(--ease-museum);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        button {
+            font-family: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ::selection {
+            background-color: var(--accent);
+            color: #FAF8F5;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+        /* =========================================================
+           ARCHIVAL PAPER GRAIN & AMBIENT WATERCOLOR CANVAS
+        ========================================================= */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            opacity: var(--grain-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        #ambient-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.9;
+            transition: opacity 0.6s ease;
+        }
+
+        html.dark #ambient-canvas {
+            opacity: 0.42;
+        }
+
+        /* =========================================================
+           PRELOADER SPLIT-CURTAIN REVEAL (~1.3s)
+        ========================================================= */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .curtain-panel {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50.5%;
+            background: #141312;
+            transition: transform 0.85s var(--ease-museum);
+            will-change: transform;
+        }
+        .curtain-top { top: 0; transform-origin: top; }
+        .curtain-bottom { bottom: 0; transform-origin: bottom; }
+
+        #preloader.is-open .curtain-top { transform: translateY(-102%); }
+        #preloader.is-open .curtain-bottom { transform: translateY(102%); }
+
+        .preloader-center {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: #F2EFEA;
+            transition: opacity 0.35s ease, transform 0.55s var(--ease-museum);
+        }
+        #preloader.is-open .preloader-center {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .monogram-svg {
+            width: 120px;
+            height: 44px;
+            margin: 0 auto 14px;
+            display: block;
+        }
+        .monogram-path {
+            stroke-dasharray: 280;
+            stroke-dashoffset: 280;
+            animation: drawMonogram 0.9s var(--ease-museum) forwards;
+        }
+        @keyframes drawMonogram {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .preloader-label {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.5rem;
+            letter-spacing: 0.04em;
+            font-weight: 300;
+            margin-bottom: 18px;
+        }
+
+        .preloader-bar-track {
+            width: 140px;
+            height: 1px;
+            background: rgba(242, 239, 234, 0.2);
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .preloader-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: #F2EFEA;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: fillBar 0.95s var(--ease-museum) forwards;
+        }
+        @keyframes fillBar {
+            to { transform: scaleX(1); }
+        }
+
+        /* =========================================================
+           CUSTOM MAGNETIC CURSOR (DESKTOP FINE POINTER ONLY)
+        ========================================================= */
+        @media (pointer: fine) {
+            body.cursor-enabled,
+            body.cursor-enabled a,
+            body.cursor-enabled button,
+            body.cursor-enabled [data-cursor] {
+                cursor: none;
+            }
+        }
+
+        #cursor-dot,
+        #cursor-ring {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 999;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            border-radius: 9999px;
+        }
+
+        #cursor-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--text);
+            transition: opacity 0.25s ease, transform 0.2s ease;
+        }
+
+        #cursor-ring {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition:
+                width 0.35s var(--ease-museum),
+                height 0.35s var(--ease-museum),
+                background-color 0.3s var(--ease-museum),
+                border-color 0.3s var(--ease-museum),
+                opacity 0.25s ease;
+        }
+
+        #cursor-ring.is-visible,
+        #cursor-dot.is-visible {
+            opacity: 1;
+        }
+
+        #cursor-ring.is-active {
+            width: 74px;
+            height: 74px;
+            background: var(--text);
+            border-color: var(--text);
+        }
+
+        #cursor-text {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--bg);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        #cursor-ring.is-active #cursor-text {
+            opacity: 1;
+        }
+
+        /* =========================================================
+           STICKY GLASS HEADER & SCROLL PROGRESS
+        ========================================================= */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 80;
+            background: var(--glass);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            transition: background-color 0.6s var(--ease-museum), border-color 0.6s var(--ease-museum);
+        }
+
+        .scroll-progress-track {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: transparent;
+        }
+        .scroll-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.08s linear, background-color 0.6s var(--ease-museum);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+            height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        @media (min-width: 640px) {
+            .header-inner { padding: 0 36px; height: 74px; }
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .brand-monogram {
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            padding-right: 10px;
+            border-right: 1px solid var(--border-strong);
+        }
+        .brand-name {
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        @media (max-width: 520px) {
+            .brand-name { display: none; }
+            .brand-monogram { border-right: none; padding-right: 0; }
+        }
+
+        /* Layout Mode Switcher Pill */
+        .mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            gap: 2px;
+        }
+
+        .mode-btn {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            padding: 7px 14px;
+            border-radius: 9999px;
+            color: var(--text-muted);
+            transition: background-color 0.3s var(--ease-museum), color 0.3s var(--ease-museum);
+            white-space: nowrap;
+        }
+        .mode-btn:hover {
+            color: var(--text);
+        }
+        .mode-btn.is-active {
+            background: var(--text);
+            color: var(--bg);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .nav-link {
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            transition: color 0.25s ease;
+        }
+        .nav-link:hover { color: var(--text); }
+        @media (max-width: 900px) {
+            .nav-link { display: none; }
+        }
+
+        .theme-toggle {
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s var(--ease-museum), border-color 0.3s ease, background-color 0.3s ease;
+        }
+        .theme-toggle:hover {
+            border-color: var(--text);
+            transform: rotate(15deg);
+        }
+        .theme-toggle svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--text);
+            fill: none;
+            stroke-width: 1.6;
+        }
+
+        /* =========================================================
+           MAIN LAYOUT CONTAINERS
+        ========================================================= */
+        main {
+            position: relative;
+            z-index: 10;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        @media (min-width: 640px) {
+            .container { padding: 0 36px; }
+        }
+
+        /* =========================================================
+           HERO SECTION
+        ========================================================= */
+        .hero {
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 130px 20px 84px;
+        }
+
+        .hero-inner {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .hero-eyebrow {
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .hero-title {
+            font-family: var(--font-serif);
+            font-weight: 300;
+            font-style: italic;
+            font-size: clamp(3.4rem, 9vw, 7.2rem);
+            line-height: 0.98;
+            letter-spacing: -0.02em;
+            margin-bottom: 18px;
+        }
+
+        .hero-artist {
+            font-size: 0.78rem;
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 28px;
+            transition: color 0.6s var(--ease-museum);
+        }
+
+        .hero-lead {
+            font-family: var(--font-serif);
+            font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+            font-weight: 400;
+            line-height: 1.55;
+            color: var(--text-muted);
+            max-width: 620px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border-radius: 9999px;
+            background: var(--text);
+            color: var(--bg);
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            transition: opacity 0.3s ease, transform 0.3s var(--ease-museum);
+        }
+        .btn-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transition: background-color 0.3s var(--ease-museum), color 0.3s var(--ease-museum), border-color 0.3s ease;
+        }
+        .btn-outline:hover {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+
+        .hero-meta {
+            margin-top: 56px;
+            padding-top: 22px;
+            border-top: 1px solid var(--border);
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px 30px;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+        }
+
+        /* =========================================================
+           EXHIBITION SECTION HEADER
+        ========================================================= */
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            padding-bottom: 26px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 48px;
+        }
+        .section-eyebrow {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.2rem, 4vw, 3.2rem);
+            font-weight: 300;
+            line-height: 1.1;
+            letter-spacing: -0.01em;
+        }
+
+        .mobile-switcher-wrap {
+            display: none;
+        }
+        @media (max-width: 767px) {
+            .header-switcher-wrap { display: none; }
+            .mobile-switcher-wrap { display: block; }
+        }
+
+        /* =========================================================
+           GALLERY CONTAINER & SHARED ARTWORK FRAME
+        ========================================================= */
+        #gallery-section {
+            padding: 40px 0 96px;
+        }
+
+        #gallery-stage {
+            transition: opacity 0.35s var(--ease-museum), transform 0.35s var(--ease-museum);
+        }
+        #gallery-stage.is-switching {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .tilt-wrapper {
+            perspective: 1200px;
+        }
+
+        .artwork-frame {
+            position: relative;
+            background: var(--bg-mat);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 18px;
+            box-shadow: var(--shadow-frame);
+            transform-style: preserve-3d;
+            transition: transform 0.22s ease-out, box-shadow 0.45s var(--ease-museum), background-color 0.6s var(--ease-museum);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        @media (min-width: 640px) {
+            .artwork-frame { padding: 24px; }
+        }
+
+        .artwork-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 6;
+            mix-blend-mode: soft-light;
+        }
+        .artwork-frame:hover .artwork-sheen {
+            opacity: 1;
+        }
+
+        .artwork-canvas-box {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--art-paper, #F2F1ED);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .artwork-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.8s var(--ease-museum);
+        }
+        .artwork-frame:hover .artwork-img {
+            transform: scale(1.018);
+        }
+
+        /* Silent Inline SVG Fallback (Only shown if .jpg fails to load) */
+        .svg-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 28px;
+            text-align: center;
+            color: #2A2724;
+        }
+        .svg-fallback svg {
+            width: min(72%, 220px);
+            height: auto;
+        }
+        .svg-fallback .draw-stroke {
+            stroke-dasharray: 520;
+            stroke-dashoffset: 520;
+            animation: svgStrokeDraw 2.2s var(--ease-museum) forwards;
+        }
+        .svg-fallback .draw-stroke.d2 { animation-delay: 0.25s; }
+        .svg-fallback .draw-stroke.d3 { animation-delay: 0.45s; }
+        .svg-fallback .draw-stroke.d4 { animation-delay: 0.65s; }
+        @keyframes svgStrokeDraw {
+            to { stroke-dashoffset: 0; }
+        }
+        .svg-fallback-label {
+            margin-top: 14px;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 0.95rem;
+            opacity: 0.62;
+        }
+
+        .artwork-canvas-box.img-failed .artwork-img {
+            display: none;
+        }
+        .artwork-canvas-box.img-failed .svg-fallback {
+            display: flex;
+        }
+
+        /* =========================================================
+           PALETTE SWATCHES
+        ========================================================= */
+        .palette-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .swatch-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 7px;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            transition: border-color 0.25s ease, transform 0.25s var(--ease-museum);
+        }
+        .swatch-btn:hover {
+            border-color: var(--text);
+            transform: translateY(-1px);
+        }
+        .swatch-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 9999px;
+            border: 1px solid rgba(0, 0, 0, 0.14);
+            flex-shrink: 0;
+        }
+        .swatch-hex {
+            font-variant-numeric: tabular-nums;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .swatch-name {
+            color: var(--text-subtle);
+            font-size: 0.66rem;
+        }
+        @media (max-width: 480px) {
+            .swatch-name { display: none; }
+        }
+
+        /* =========================================================
+           MODE 1: EDITORIAL (ALTERNATING MUSEUM SPREADS)
+        ========================================================= */
+        .editorial-spread {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 36px;
+            align-items: center;
+            padding: 56px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .editorial-spread:first-child { padding-top: 12px; }
+        .editorial-spread:last-child { border-bottom: none; padding-bottom: 12px; }
+
+        @media (min-width: 960px) {
+            .editorial-spread {
+                grid-template-columns: repeat(12, 1fr);
+                gap: 64px;
+                padding: 80px 0;
+            }
+            .editorial-media { grid-column: span 6; }
+            .editorial-info { grid-column: span 6; }
+            .editorial-spread.is-reversed .editorial-media { order: 2; }
+            .editorial-spread.is-reversed .editorial-info { order: 1; }
+        }
+
+        .editorial-media .artwork-canvas-box {
+            max-height: 640px;
+        }
+
+        .plate-meta-row {
+            display: flex;
+            align-items: baseline;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+        .plate-numeral {
+            font-family: var(--font-serif);
+            font-size: 3.4rem;
+            font-weight: 300;
+            line-height: 1;
+            opacity: 0.24;
+        }
+        .plate-tag {
+            font-size: 0.68rem;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+        }
+
+        .artwork-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+            font-weight: 400;
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+            margin-bottom: 8px;
+        }
+
+        .artwork-medium {
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .artwork-caption {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            color: var(--text);
+            margin-bottom: 18px;
+        }
+
+        .artwork-desc {
+            font-size: 0.94rem;
+            line-height: 1.75;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+
+        .artwork-insight {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text-subtle);
+            padding-left: 14px;
+            border-left: 2px solid var(--border-strong);
+            margin-bottom: 26px;
+        }
+
+        /* =========================================================
+           MODE 2: GRID (CURATED 3-COLUMN GALLERY WALL)
+        ========================================================= */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 36px;
+        }
+        @media (min-width: 720px) {
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (min-width: 1024px) {
+            .gallery-grid { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+        }
+
+        .grid-card {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .grid-card .artwork-frame {
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .grid-card .artwork-canvas-box {
+            height: 390px;
+        }
+
+        .grid-card-meta {
+            font-size: 0.65rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+            margin-bottom: 6px;
+        }
+        .grid-card-title {
+            font-family: var(--font-serif);
+            font-size: 1.85rem;
+            font-weight: 400;
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+        .grid-card-medium {
+            font-size: 0.68rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        .grid-card-caption {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.04rem;
+            line-height: 1.48;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .grid-card-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .mini-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mini-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            border: 1px solid rgba(0,0,0,0.16);
+            transition: transform 0.2s ease;
+        }
+        .mini-dot:hover { transform: scale(1.25); }
+
+        .text-link-btn {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--text);
+            border-bottom: 1px solid var(--border-strong);
+            padding-bottom: 2px;
+            transition: border-color 0.25s ease, color 0.25s ease;
+        }
+        .text-link-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* =========================================================
+           MODE 3: SLIDER (IMMERSIVE FOCUSED STAGE)
+        ========================================================= */
+        .slider-stage {
+            position: relative;
+            padding: 20px 0 12px;
+        }
+
+        .slider-bg-roman {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -52%);
+            font-family: var(--font-serif);
+            font-size: clamp(14rem, 32vw, 28rem);
+            font-weight: 300;
+            line-height: 1;
+            color: var(--text);
+            opacity: 0.032;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+        }
+
+        .slider-grid {
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 36px;
+            align-items: center;
+        }
+        @media (min-width: 960px) {
+            .slider-grid {
+                grid-template-columns: 1.05fr 0.95fr;
+                gap: 64px;
+            }
+        }
+
+        .slider-media .artwork-canvas-box {
+            height: 440px;
+        }
+        @media (min-width: 640px) {
+            .slider-media .artwork-canvas-box { height: 560px; }
+        }
+
+        .slider-controls {
+            margin-top: 38px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slider-arrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 9999px;
+            border: 1px solid var(--border);
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+        }
+        .slider-arrow:hover {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+
+        .slider-pagination {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .slider-dot {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            color: var(--text-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s var(--ease-museum);
+        }
+        .slider-dot:hover { color: var(--text); }
+        .slider-dot.is-active {
+            border-color: var(--text);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* =========================================================
+           CURATORIAL NOTE & ARTIST STATEMENT BAND
+        ========================================================= */
+        .editorial-band {
+            border-top: 1px solid var(--border);
+            padding: 88px 0;
+        }
+
+        .band-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+        @media (min-width: 860px) {
+            .band-grid {
+                grid-template-columns: 4fr 8fr;
+                gap: 64px;
+            }
+        }
+
+        .band-heading {
+            font-family: var(--font-serif);
+            font-size: clamp(2.1rem, 3.6vw, 3rem);
+            font-weight: 300;
+            line-height: 1.12;
+        }
+        .band-rule {
+            width: 56px;
+            height: 1px;
+            background: var(--text);
+            margin-top: 20px;
+        }
+        .band-lead {
+            font-family: var(--font-serif);
+            font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+            font-weight: 300;
+            line-height: 1.5;
+            color: var(--text);
+            margin-bottom: 20px;
+        }
+        .band-body {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           FOOTER
+        ========================================================= */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            position: relative;
+            z-index: 10;
+        }
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 0.72rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text-subtle);
+        }
+        .footer-brand {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.05rem;
+            text-transform: none;
+            letter-spacing: 0.02em;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           FULL-SCREEN MUSEUM LIGHTBOX (ZOOM & PAN)
+        ========================================================= */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(12, 11, 10, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            color: #F2EFEA;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s var(--ease-museum);
+        }
+        .lightbox.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lb-topbar {
+            height: 64px;
+            padding: 0 18px;
+            border-bottom: 1px solid rgba(242, 239, 234, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .lb-topbar { padding: 0 28px; }
+        }
+
+        .lb-title-group {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            min-width: 0;
+        }
+        .lb-plate {
+            font-size: 0.68rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            opacity: 0.6;
+            white-space: nowrap;
+        }
+        .lb-title {
+            font-family: var(--font-serif);
+            font-size: 1.35rem;
+            font-weight: 300;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lb-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .lb-btn {
+            height: 32px;
+            min-width: 32px;
+            padding: 0 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(242, 239, 234, 0.22);
+            color: #F2EFEA;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .lb-btn:hover {
+            background: #F2EFEA;
+            color: #121110;
+        }
+        .lb-btn-close {
+            background: #F2EFEA;
+            color: #121110;
+            border-color: #F2EFEA;
+            font-weight: 600;
+            padding: 0 14px;
+            margin-left: 4px;
+        }
+        .lb-btn-close:hover {
+            opacity: 0.86;
+        }
+        .lb-zoom-readout {
+            font-size: 0.7rem;
+            font-variant-numeric: tabular-nums;
+            width: 44px;
+            text-align: center;
+            opacity: 0.75;
+        }
+        @media (max-width: 600px) {
+            .lb-hide-sm { display: none; }
+        }
+
+        .lb-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        @media (min-width: 960px) {
+            .lb-body { flex-direction: row; }
+        }
+
+        .lb-viewport {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+            user-select: none;
+            cursor: grab;
+        }
+        .lb-viewport:active { cursor: grabbing; }
+
+        .lb-media-wrap {
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+            transition: transform 0.16s ease-out;
+        }
+        .lb-media-wrap img {
+            max-height: 76vh;
+            max-width: 100%;
+            object-fit: contain;
+            border-radius: 2px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+            pointer-events: none;
+        }
+        .lb-media-wrap .svg-fallback {
+            width: 300px;
+            height: 400px;
+            border-radius: 3px;
+        }
+
+        .lb-nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            background: rgba(15, 14, 13, 0.65);
+            border: 1px solid rgba(242, 239, 234, 0.22);
+            color: #F2EFEA;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            z-index: 5;
+        }
+        .lb-nav-arrow:hover {
+            background: #F2EFEA;
+            color: #121110;
+        }
+        .lb-nav-prev { left: 16px; }
+        .lb-nav-next { right: 16px; }
+
+        .lb-sidebar {
+            width: 100%;
+            max-height: 42vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            border-top: 1px solid rgba(242, 239, 234, 0.12);
+            background: #151413;
+            flex-shrink: 0;
+        }
+        @media (min-width: 960px) {
+            .lb-sidebar {
+                width: 360px;
+                max-height: none;
+                border-top: none;
+                border-left: 1px solid rgba(242, 239, 234, 0.12);
+                padding: 28px;
+            }
+        }
+        .lb-sidebar.is-collapsed {
+            display: none;
+        }
+
+        .lb-side-eyebrow {
+            font-size: 0.66rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0.55;
+            margin-bottom: 6px;
+        }
+        .lb-side-title {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            font-weight: 400;
+            line-height: 1.12;
+            margin-bottom: 6px;
+        }
+        .lb-side-medium {
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #E285A6;
+            margin-bottom: 16px;
+        }
+        .lb-side-caption {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.48;
+            color: rgba(242, 239, 234, 0.92);
+            margin-bottom: 14px;
+        }
+        .lb-side-desc {
+            font-size: 0.86rem;
+            line-height: 1.7;
+            color: rgba(242, 239, 234, 0.7);
+            margin-bottom: 16px;
+        }
+        .lb-side-insight {
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: rgba(242, 239, 234, 0.58);
+            border-left: 2px solid rgba(242, 239, 234, 0.24);
+            padding-left: 12px;
+            margin-bottom: 22px;
+        }
+        .lb-palette-title {
+            font-size: 0.64rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0.48;
+            margin-bottom: 10px;
+        }
+        .lb-swatch-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(242, 239, 234, 0.12);
+            margin-bottom: 6px;
+            color: #F2EFEA;
+            font-size: 0.78rem;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .lb-swatch-row:hover {
+            background: rgba(242, 239, 234, 0.08);
+            border-color: rgba(242, 239, 234, 0.28);
+        }
+        .lb-swatch-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lb-swatch-chip {
+            width: 15px;
+            height: 15px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .lb-swatch-hex {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            opacity: 0.7;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* =========================================================
+           TOAST NOTIFICATION
+        ========================================================= */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translate(-50%, 140%);
+            z-index: 300;
+            background: var(--text);
+            color: var(--bg);
+            padding: 11px 22px;
+            border-radius: 9999px;
+            font-size: 0.74rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.4s var(--ease-museum), opacity 0.4s var(--ease-museum);
+            white-space: nowrap;
+        }
+        #toast.is-show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+        #toast-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.4);
+            display: none;
+        }
+
+        /* =========================================================
+           SCROLL-TRIGGERED REVEALS
+        ========================================================= */
+        .reveal {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.85s var(--ease-museum), transform 0.85s var(--ease-museum);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.08s; }
+        .reveal-delay-2 { transition-delay: 0.16s; }
+        .reveal-delay-3 { transition-delay: 0.24s; }
+
+        /* Respect Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            #ambient-canvas { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Archival Paper Grain Overlay -->
+    <div class="paper-grain" aria-hidden="true"></div>
+
+    <!-- Ambient Watercolor Canvas Backdrop -->
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+    <!-- Custom Magnetic Cursor (Desktop Fine Pointer) -->
+    <div id="cursor-dot" aria-hidden="true"></div>
+    <div id="cursor-ring" aria-hidden="true"><span id="cursor-text"></span></div>
+
+    <!-- Preloader Split-Curtain Reveal -->
+    <div id="preloader" aria-hidden="true">
+        <div class="curtain-panel curtain-top"></div>
+        <div class="curtain-panel curtain-bottom"></div>
+        <div class="preloader-center">
+            <svg class="monogram-svg" viewBox="0 0 140 48" fill="none">
+                <path class="monogram-path" d="M12 38 V10 L26 30 L40 10 V38 M56 38 V10 L78 38 V10 M94 38 V10 H122 M94 24 H114"
+                      stroke="#F2EFEA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="preloader-label">Pulse, Ink &amp; Bloom</div>
+            <div class="preloader-bar-track">
+                <div class="preloader-bar-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Glassmorphic Header -->
+    <header class="site-header">
+        <div class="scroll-progress-track">
+            <div class="scroll-progress-bar" id="scroll-progress"></div>
+        </div>
+
+        <div class="header-inner">
+            <a href="#top" class="brand" data-cursor="TOP">
+                <span class="brand-monogram">MNF</span>
+                <span class="brand-name">Mysha Namirah Fawnia</span>
+            </a>
+
+            <div class="header-switcher-wrap">
+                <div class="mode-switcher" role="tablist" aria-label="Gallery layout modes">
+                    <button type="button" class="mode-btn is-active" data-mode="editorial" data-cursor="VIEW">Editorial</button>
+                    <button type="button" class="mode-btn" data-mode="grid" data-cursor="VIEW">Grid</button>
+                    <button type="button" class="mode-btn" data-mode="slider" data-cursor="VIEW">Slider</button>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="#gallery" class="nav-link" data-cursor="VIEW">Plates</a>
+                <a href="#curatorial-note" class="nav-link" data-cursor="READ">Curatorial</a>
+                <a href="#artist-statement" class="nav-link" data-cursor="READ">Artist</a>
+
+                <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle Light or Dark Exhibition Mode" data-cursor="THEME">
+                    <svg id="theme-icon-moon" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                    </svg>
+                    <svg id="theme-icon-sun" viewBox="0 0 24 24" style="display:none;">
+                        <circle cx="12" cy="12" r="4.5"/>
+                        <path stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top">
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-inner">
+                <p class="hero-eyebrow reveal is-visible">Digital Illustration Exhibition &middot; 2026</p>
+                <h1 class="hero-title reveal is-visible reveal-delay-1">Pulse, Ink &amp; Bloom</h1>
+                <p class="hero-artist reveal is-visible reveal-delay-1">Mysha Namirah Fawnia</p>
+                <p class="hero-lead reveal is-visible reveal-delay-2">
+                    Three distinct visual voices united by fearless mark-making, emotional clarity, and the quiet beauty of visible process.
+                </p>
+
+                <div class="hero-actions reveal is-visible reveal-delay-3">
+                    <a href="#gallery" class="btn-primary" data-cursor="ENTER">Enter Exhibition</a>
+                    <a href="#curatorial-note" class="btn-outline" data-cursor="READ">Curatorial Note</a>
+                </div>
+
+                <div class="hero-meta reveal is-visible reveal-delay-3">
+                    <span>03 Selected Plates</span>
+                    <span>&bull;</span>
+                    <span>Digital Watercolor, Portraiture &amp; Sumi Ink</span>
+                    <span>&bull;</span>
+                    <span>Interactive Archive</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXHIBITION GALLERY -->
+        <section id="gallery-section">
+            <div id="gallery" class="container">
+                <div class="section-head reveal">
+                    <div>
+                        <p class="section-eyebrow">Exhibition Catalogue &middot; 2026</p>
+                        <h2 class="section-title">Selected Plates</h2>
+                    </div>
+
+                    <div class="mobile-switcher-wrap">
+                        <div class="mode-switcher" role="tablist" aria-label="Gallery layout modes">
+                            <button type="button" class="mode-btn is-active" data-mode="editorial">Editorial</button>
+                            <button type="button" class="mode-btn" data-mode="grid">Grid</button>
+                            <button type="button" class="mode-btn" data-mode="slider">Slider</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Gallery Stage -->
+                <div id="gallery-stage"></div>
+            </div>
+        </section>
+
+        <!-- CURATORIAL NOTE -->
+        <section id="curatorial-note" class="editorial-band">
+            <div class="container">
+                <div class="band-grid">
+                    <div class="reveal">
+                        <p class="section-eyebrow">Curatorial Statement</p>
+                        <h2 class="band-heading">About the Exhibition</h2>
+                        <div class="band-rule"></div>
+                    </div>
+                    <div class="reveal reveal-delay-1">
+                        <p class="band-body" style="font-family: var(--font-serif); font-size: clamp(1.28rem, 2vw, 1.65rem); line-height: 1.6; color: var(--text);">
+                            Moving seamlessly from exposed botanical watercolor studies to luminous chromatic portraiture and sweeping monochrome ink couture, <em>Pulse, Ink &amp; Bloom</em> invites visitors to linger over every translucent wash, hesitant construction line, and decisive gesture. Each plate preserves the raw energy of the artist's hand&mdash;celebrating process, duality, and restraint as equal partners in contemporary digital art.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ARTIST STATEMENT -->
+        <section id="artist-statement" class="editorial-band">
+            <div class="container">
+                <div class="band-grid">
+                    <div class="reveal">
+                        <p class="section-eyebrow">Practice &amp; Approach</p>
+                        <h2 class="band-heading">Artist Statement</h2>
+                        <div class="band-rule"></div>
+                    </div>
+                    <div class="reveal reveal-delay-1">
+                        <p class="band-lead">
+                            Mysha Namirah Fawnia explores the delicate threshold between precision and spontaneity across digital watercolor, expressive portraiture, and monochrome ink.
+                        </p>
+                        <p class="band-body">
+                            Rather than concealing the evolution of an image behind polished layers, her compositions honor visible marks&mdash;construction lines, bleeding pigment edges, and raw calligraphic pressure&mdash;as quiet proof of presence. Across botanical studies, chromatic figures, and restrained sumi-e silhouettes, each work invites viewers to slow down and feel the pulse behind every stroke.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span class="footer-brand">Pulse, Ink &amp; Bloom &mdash; MNF</span>
+            <span>&copy; 2026 Mysha Namirah Fawnia &mdash; All Works Reserved</span>
+        </div>
+    </footer>
+
+    <!-- FULL-SCREEN MUSEUM LIGHTBOX -->
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full-screen artwork inspection viewer">
+        <div class="lb-topbar">
+            <div class="lb-title-group">
+                <span class="lb-plate" id="lb-top-plate">Plate I</span>
+                <span class="lb-title" id="lb-top-title">Crimson Lilies: Study I</span>
+            </div>
+
+            <div class="lb-toolbar">
+                <button type="button" class="lb-btn" id="lb-zoom-out" aria-label="Zoom out">&minus;</button>
+                <span class="lb-zoom-readout" id="lb-zoom-readout">100%</span>
+                <button type="button" class="lb-btn" id="lb-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="lb-btn lb-hide-sm" id="lb-zoom-reset">Reset</button>
+                <button type="button" class="lb-btn lb-hide-sm" id="lb-toggle-info">Info</button>
+                <button type="button" class="lb-btn lb-btn-close" id="lb-close">Close &times;</button>
+            </div>
+        </div>
+
+        <div class="lb-body">
+            <div class="lb-viewport" id="lb-viewport">
+                <button type="button" class="lb-nav-arrow lb-nav-prev" id="lb-prev" aria-label="Previous artwork">&larr;</button>
+                <div class="lb-media-wrap" id="lb-media-wrap"></div>
+                <button type="button" class="lb-nav-arrow lb-nav-next" id="lb-next" aria-label="Next artwork">&rarr;</button>
+            </div>
+
+            <aside class="lb-sidebar" id="lb-sidebar">
+                <p class="lb-side-eyebrow" id="lb-side-plate">Plate I &middot; 2026</p>
+                <h3 class="lb-side-title" id="lb-side-title"></h3>
+                <p class="lb-side-medium" id="lb-side-medium"></p>
+                <p class="lb-side-caption" id="lb-side-caption"></p>
+                <p class="lb-side-desc" id="lb-side-desc"></p>
+                <p class="lb-side-insight" id="lb-side-insight"></p>
+
+                <p class="lb-palette-title">Color Palette &mdash; Click to copy</p>
+                <div id="lb-palette"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" role="status" aria-live="polite">
+        <span id="toast-dot"></span>
+        <span id="toast-msg">Copied</span>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. EXHIBITION DATA (EXACT CURATORIAL CONTENT)
+        ========================================================= */
+        const ARTWORKS = [
+            {
+                id: 'crimson-lilies',
+                index: '01',
+                roman: 'I',
+                plate: 'Plate I',
+                file: '1000140665.jpg',
+                aspect: '2 / 3',
+                paperColor: '#F2F1ED',
+                title: 'Crimson Lilies: Study I',
+                medium: 'Digital Watercolor & Expressive Ink on Textured Paper',
+                year: '2026',
+                caption: 'Two crimson lilies blooming across textured digital paper—where raw graphite drafting lines and exposed color swatches share the stage with delicate watercolor washes.',
+                description: 'Blending classical botanical sketching with contemporary digital transparency, this piece celebrates both the finished flower and the quiet discipline of making it. Translucent crimson washes bleed softly beyond loose, kinetic ink contours, tracing the natural tension of curved stems and dark, arched stamens. Rather than erasing the artist\u2019s preparatory marks, delicate diagonal construction lines and the original gradient swatches in the upper-left corner remain proudly intact—turning a working studio sheet into an intimate meditation on color, fragility, and organic grace.',
+                insight: 'Process transparency—raw drafting guides & hand-brushed pigment swatches remain part of the composition.',
+                palette: [
+                    { hex: '#A62C3C', name: 'Crimson Wash' },
+                    { hex: '#E4B5BC', name: 'Blush Veil' },
+                    { hex: '#4E6338', name: 'Olive Stem' },
+                    { hex: '#8EA076', name: 'Moss Tint' },
+                    { hex: '#F2F1ED', name: 'Paper Grain' }
+                ],
+                ambientColors: [
+                    'rgba(166, 44, 60, 0.14)',
+                    'rgba(228, 181, 188, 0.22)',
+                    'rgba(78, 99, 56, 0.12)',
+                    'rgba(142, 160, 118, 0.14)'
+                ]
+            },
+            {
+                id: 'luminous-fracture',
+                index: '02',
+                roman: 'II',
+                plate: 'Plate II',
+                file: '1000140666.jpg',
+                aspect: '3 / 4',
+                paperColor: '#FBEBF6',
+                title: 'Luminous Fracture',
+                medium: 'Digital Painterly Portrait & Layered Washes',
+                year: '2026',
+                caption: 'Split between cool indigo shadow and warm rose light, luminous magenta tendrils branch outward from a quiet gaze—turning emotional tension into striking chromatic poetry.',
+                description: 'An intimate study in emotional duality and expressive color theory, Luminous Fracture portrays a serene yet haunting figure suspended against a soft blush haze. Loose, layered brushwork divides the face between reflective periwinkle-indigo shadow and tender orchid warmth, while streaks of muted sage-green anchor the swept-up magenta hair through bold complementary contrast. Delicate crimson-magenta tendrils ripple outward from the eye like living roots or delicate porcelain cracks—inviting the viewer to see vulnerability not as damage, but as a glowing path of inner growth and identity.',
+                insight: 'Complementary harmony—vivid magenta and muted sage accents frame a dual-tone indigo and rose portrait.',
+                palette: [
+                    { hex: '#E22577', name: 'Electric Magenta' },
+                    { hex: '#5A5BC4', name: 'Indigo Shadow' },
+                    { hex: '#C978B7', name: 'Orchid Blush' },
+                    { hex: '#527D68', name: 'Sage Accent' },
+                    { hex: '#FBEBF6', name: 'Soft Haze' }
+                ],
+                ambientColors: [
+                    'rgba(226, 37, 119, 0.12)',
+                    'rgba(90, 91, 196, 0.14)',
+                    'rgba(201, 120, 183, 0.16)',
+                    'rgba(82, 125, 104, 0.10)'
+                ]
+            },
+            {
+                id: 'silence-beneath-the-brim',
+                index: '03',
+                roman: 'III',
+                plate: 'Plate III',
+                file: '1000140668.jpg',
+                aspect: '9 / 16',
+                paperColor: '#F1F1EF',
+                title: 'Silence Beneath the Brim',
+                medium: 'Digital Sumi Ink & Monochrome Wash on Paper Texture',
+                year: '2026',
+                caption: 'Bold calligraphic ink sweeps across textured paper to shape an avant-garde hat and lowered gaze—minimal monochrome strokes brimming with quiet poise and couture rhythm.',
+                description: 'Drawing inspiration from expressive sumi-e brushwork and high-fashion editorial portraiture, Silence Beneath the Brim distills elegance down to pure gesture, weight, and negative space. Sweeping obsidian strokes carve the sculptural curves and soaring plumes of an extravagant hat, softened by translucent charcoal washes that breathe atmospheric depth beneath the bold foreground lines. With eyes softly lowered and bare shoulders hinted at through delicate dry-brush stippling, the figure radiates composed mystery—demonstrating how disciplined monochrome restraint can command an entire room.',
+                insight: 'Sumi-e rhythm—heavy foreground ink glides over translucent charcoal wash and dry-brush shoulder texture.',
+                palette: [
+                    { hex: '#111111', name: 'Sumi Ink' },
+                    { hex: '#4D4D4D', name: 'Charcoal Stroke' },
+                    { hex: '#969696', name: 'Graphite Wash' },
+                    { hex: '#CBCAC6', name: 'Mist Tint' },
+                    { hex: '#F1F1EF', name: 'Cold-Press Paper' }
+                ],
+                ambientColors: [
+                    'rgba(17, 17, 17, 0.08)',
+                    'rgba(77, 77, 77, 0.09)',
+                    'rgba(150, 150, 150, 0.12)',
+                    'rgba(203, 202, 198, 0.16)'
+                ]
+            }
+        ];
+
+        let currentMode = 'editorial';
+        let sliderIndex = 0;
+        let lightboxIndex = 0;
+        let activeArtworkIndex = 0;
+
+        /* =========================================================
+           2. SILENT INLINE SVG FALLBACKS (ONLY ON IMAGE LOAD ERROR)
+        ========================================================= */
+        function getFallbackSVG(art) {
+            if (art.id === 'crimson-lilies') {
+                return `
+                <div class="svg-fallback" style="background: radial-gradient(circle at 50% 42%, rgba(228,181,188,0.45), #F2F1ED 76%);">
+                    <svg viewBox="0 0 180 240" fill="none" aria-hidden="true">
+                        <path class="draw-stroke d3" d="M90 226 C88 176, 86 144, 92 108" stroke="#4E6338" stroke-width="2" stroke-linecap="round"/>
+                        <path class="draw-stroke" d="M92 108 C64 94, 42 78, 34 52 C62 56, 82 72, 92 108 Z" stroke="#A62C3C" stroke-width="1.6" fill="#E4B5BC" fill-opacity="0.28"/>
+                        <path class="draw-stroke d2" d="M92 108 C118 88, 144 74, 150 48 C122 54, 102 72, 92 108 Z" stroke="#A62C3C" stroke-width="1.6" fill="#E4B5BC" fill-opacity="0.22"/>
+                        <path class="draw-stroke d2" d="M92 108 C80 70, 82 40, 94 22 C108 42, 106 72, 92 108 Z" stroke="#A62C3C" stroke-width="1.6" fill="#A62C3C" fill-opacity="0.14"/>
+                        <path class="draw-stroke d4" d="M90 166 C114 150, 128 138, 134 122 C112 128, 98 142, 90 166 Z" stroke="#4E6338" stroke-width="1.5" fill="#8EA076" fill-opacity="0.22"/>
+                    </svg>
+                    <span class="svg-fallback-label">${art.plate} &mdash; ${art.title}</span>
+                </div>`;
+            }
+            if (art.id === 'luminous-fracture') {
+                return `
+                <div class="svg-fallback" style="background: radial-gradient(circle at 50% 40%, rgba(201,120,183,0.32), #FBEBF6 78%);">
+                    <svg viewBox="0 0 180 220" fill="none" aria-hidden="true">
+                        <circle class="draw-stroke" cx="95" cy="48" r="24" stroke="#E22577" stroke-width="1.6" fill="#E22577" fill-opacity="0.14"/>
+                        <path class="draw-stroke d2" d="M62 115 C58 76, 82 54, 110 62 C134 69, 136 112, 120 144 C106 170, 74 166, 62 115 Z" stroke="#5A5BC4" stroke-width="1.6" fill="#C978B7" fill-opacity="0.18"/>
+                        <path class="draw-stroke d3" d="M72 158 C66 178, 52 192, 42 204 M112 158 C118 178, 132 192, 144 204" stroke="#E22577" stroke-width="1.5" stroke-linecap="round"/>
+                        <path class="draw-stroke d4" d="M78 106 C88 100, 96 100, 102 105 M108 104 C114 100, 120 101, 124 105" stroke="#527D68" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="svg-fallback-label">${art.plate} &mdash; ${art.title}</span>
+                </div>`;
+            }
+            return `
+            <div class="svg-fallback" style="background: radial-gradient(circle at 50% 42%, rgba(150,150,150,0.18), #F1F1EF 78%);">
+                <svg viewBox="0 0 180 240" fill="none" aria-hidden="true">
+                    <path class="draw-stroke" d="M90 28 L76 92 L106 92 Z" stroke="#111111" stroke-width="2" fill="#4D4D4D" fill-opacity="0.1"/>
+                    <ellipse class="draw-stroke d2" cx="90" cy="108" rx="68" ry="23" transform="rotate(-14 90 108)" stroke="#111111" stroke-width="2.1" fill="#969696" fill-opacity="0.12"/>
+                    <path class="draw-stroke d3" d="M64 134 C68 168, 80 186, 92 186 C106 186, 116 164, 120 132" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/>
+                    <path class="draw-stroke d4" d="M40 218 C54 198, 72 194, 92 200 C112 194, 130 198, 144 218" stroke="#4D4D4D" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="svg-fallback-label">${art.plate} &mdash; ${art.title}</span>
+            </div>`;
+        }
+
+        function createArtworkFrameHTML(art, idx) {
+            return `
+            <div class="tilt-wrapper">
+                <div class="artwork-frame" onclick="openLightbox(${idx})" data-cursor="VIEW" data-artwork-idx="${idx}">
+                    <div class="artwork-sheen"></div>
+                    <div class="artwork-canvas-box" style="aspect-ratio: ${art.aspect}; --art-paper: ${art.paperColor};">
+                        <img class="artwork-img"
+                             src="${art.file}"
+                             alt="${art.title} — ${art.medium} by Mysha Namirah Fawnia"
+                             loading="lazy"
+                             onerror="this.parentElement.classList.add('img-failed')">
+                        ${getFallbackSVG(art)}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function createPaletteHTML(art) {
+            return `
+            <div class="palette-list">
+                ${art.palette.map(swatch => `
+                    <button type="button" class="swatch-btn" onclick="copyHex('${swatch.hex}', '${swatch.name}')" data-cursor="COPY" title="Copy ${swatch.hex} (${swatch.name})">
+                        <span class="swatch-dot" style="background-color: ${swatch.hex};"></span>
+                        <span class="swatch-hex">${swatch.hex}</span>
+                        <span class="swatch-name">${swatch.name}</span>
+                    </button>
+                `).join('')}
+            </div>`;
+        }
+
+        /* =========================================================
+           3. RENDER MODES: EDITORIAL, GRID, SLIDER
+        ========================================================= */
+        function renderGallery(mode) {
+            const stage = document.getElementById('gallery-stage');
+            stage.classList.add('is-switching');
+
+            setTimeout(() => {
+                if (mode === 'editorial') {
+                    stage.innerHTML = ARTWORKS.map((art, idx) => `
+                        <article class="editorial-spread ${idx % 2 === 1 ? 'is-reversed' : ''} reveal" data-plate-observer="${idx}">
+                            <div class="editorial-media">
+                                ${createArtworkFrameHTML(art, idx)}
+                            </div>
+                            <div class="editorial-info">
+                                <div class="plate-meta-row">
+                                    <span class="plate-numeral">${art.index}</span>
+                                    <span class="plate-tag">${art.plate} &middot; ${art.year}</span>
+                                </div>
+                                <h3 class="artwork-title">${art.title}</h3>
+                                <p class="artwork-medium">${art.medium}</p>
+                                <p class="artwork-caption">&ldquo;${art.caption}&rdquo;</p>
+                                <p class="artwork-desc">${art.description}</p>
+                                <p class="artwork-insight">${art.insight}</p>
+                                <div style="margin-bottom: 26px;">
+                                    ${createPaletteHTML(art)}
+                                </div>
+                                <button type="button" class="btn-outline" onclick="openLightbox(${idx})" data-cursor="VIEW">
+                                    Inspect Work &rarr;
+                                </button>
+                            </div>
+                        </article>
+                    `).join('');
+                } else if (mode === 'grid') {
+                    stage.innerHTML = `
+                        <div class="gallery-grid">
+                            ${ARTWORKS.map((art, idx) => `
+                                <article class="grid-card reveal" style="transition-delay: ${idx * 0.08}s;">
+                                    ${createArtworkFrameHTML(art, idx)}
+                                    <p class="grid-card-meta">${art.plate} &middot; ${art.year}</p>
+                                    <h3 class="grid-card-title">${art.title}</h3>
+                                    <p class="grid-card-medium">${art.medium}</p>
+                                    <p class="grid-card-caption">&ldquo;${art.caption}&rdquo;</p>
+                                    <div class="grid-card-footer">
+                                        <div class="mini-dots">
+                                            ${art.palette.map(sw => `
+                                                <button type="button" class="mini-dot" style="background:${sw.hex};"
+                                                        onclick="copyHex('${sw.hex}', '${sw.name}')"
+                                                        title="Copy ${sw.hex} (${sw.name})"
+                                                        aria-label="Copy color ${sw.hex}" data-cursor="COPY"></button>
+                                            `).join('')}
+                                        </div>
+                                        <button type="button" class="text-link-btn" onclick="openLightbox(${idx})" data-cursor="VIEW">
+                                            Inspect
+                                        </button>
+                                    </div>
+                                </article>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    const art = ARTWORKS[sliderIndex];
+                    setAmbientTarget(sliderIndex);
+                    stage.innerHTML = `
+                        <div class="slider-stage" id="slider-swipe-area">
+                            <div class="slider-bg-roman" aria-hidden="true">${art.roman}</div>
+                            <div class="slider-grid">
+                                <div class="slider-media">
+                                    ${createArtworkFrameHTML(art, sliderIndex)}
+                                </div>
+                                <div class="slider-info">
+                                    <div class="plate-meta-row">
+                                        <span class="plate-numeral">${art.index}</span>
+                                        <span class="plate-tag">${art.plate} &middot; ${art.year}</span>
+                                    </div>
+                                    <h3 class="artwork-title">${art.title}</h3>
+                                    <p class="artwork-medium">${art.medium}</p>
+                                    <p class="artwork-caption">&ldquo;${art.caption}&rdquo;</p>
+                                    <p class="artwork-desc">${art.description}</p>
+                                    <div style="margin-bottom: 24px;">
+                                        ${createPaletteHTML(art)}
+                                    </div>
+                                    <button type="button" class="btn-outline" onclick="openLightbox(${sliderIndex})" data-cursor="VIEW">
+                                        Inspect Work &rarr;
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="slider-controls">
+                                <button type="button" class="slider-arrow" onclick="stepSlider(-1)" data-cursor="PREV">&larr; Previous</button>
+                                <div class="slider-pagination" role="tablist" aria-label="Slide pagination">
+                                    ${ARTWORKS.map((item, i) => `
+                                        <button type="button" class="slider-dot ${i === sliderIndex ? 'is-active' : ''}"
+                                                onclick="goToSlide(${i})" aria-label="View ${item.plate}">${item.roman}</button>
+                                    `).join('')}
+                                </div>
+                                <button type="button" class="slider-arrow" onclick="stepSlider(1)" data-cursor="NEXT">Next &rarr;</button>
+                            </div>
+                        </div>
+                    `;
+                    bindSliderSwipe();
+                }
+
+                stage.classList.remove('is-switching');
+                syncModeButtons();
+                bindTiltEffects();
+                observeReveals();
+                bindCursorTargets();
+            }, 210);
+        }
+
+        function syncModeButtons() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.mode === currentMode);
+            });
+        }
+
+        function stepSlider(delta) {
+            sliderIndex = (sliderIndex + delta + ARTWORKS.length) % ARTWORKS.length;
+            renderGallery('slider');
+        }
+
+        function goToSlide(idx) {
+            sliderIndex = idx;
+            renderGallery('slider');
+        }
+
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                if (mode === currentMode) return;
+                currentMode = mode;
+                renderGallery(currentMode);
+            });
+        });
+
+        /* Touch Swipe Support for Slider */
+        function bindSliderSwipe() {
+            const area = document.getElementById('slider-swipe-area');
+            if (!area) return;
+            let touchStartX = 0;
+            area.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            area.addEventListener('touchend', e => {
+                const delta = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(delta) > 48) {
+                    stepSlider(delta < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
+        /* =========================================================
+           4. COPY TO CLIPBOARD & TOAST
+        ========================================================= */
+        let toastTimer = null;
+        function copyHex(hex, name) {
+            const fallback = () => {
+                const el = document.createElement('textarea');
+                el.value = hex;
+                el.style.position = 'fixed';
+                el.style.opacity = '0';
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(hex).catch(fallback);
+            } else {
+                fallback();
+            }
+            showToast(`Copied ${hex} to clipboard`, hex);
+        }
+
+        function showToast(message, colorHex = null) {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toast-dot');
+            const msg = document.getElementById('toast-msg');
+            msg.textContent = message;
+            if (colorHex) {
+                dot.style.backgroundColor = colorHex;
+                dot.style.display = 'inline-block';
+            } else {
+                dot.style.display = 'none';
+            }
+            toast.classList.add('is-show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('is-show'), 2500);
+        }
+
+        /* =========================================================
+           5. 3D PERSPECTIVE TILT & DIAGONAL SHEEN
+        ========================================================= */
+        function bindTiltEffects() {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            document.querySelectorAll('.artwork-frame').forEach(frame => {
+                const sheen = frame.querySelector('.artwork-sheen');
+                frame.addEventListener('mousemove', e => {
+                    const rect = frame.getBoundingClientRect();
+                    const px = (e.clientX - rect.left) / rect.width;
+                    const py = (e.clientY - rect.top) / rect.height;
+                    const rotX = (0.5 - py) * 7;
+                    const rotY = (px - 0.5) * 7;
+                    frame.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+                    if (sheen) {
+                        sheen.style.background = `linear-gradient(${115 + (px * 35)}deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 80%)`;
+                    }
+                });
+                frame.addEventListener('mouseleave', () => {
+                    frame.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                });
+            });
+        }
+
+        /* =========================================================
+           6. FULL-SCREEN LIGHTBOX (ZOOM, PAN, KEYBOARD, INFO)
+        ========================================================= */
+        const lightbox = document.getElementById('lightbox');
+        const lbMediaWrap = document.getElementById('lb-media-wrap');
+        const lbViewport = document.getElementById('lb-viewport');
+        const lbZoomReadout = document.getElementById('lb-zoom-readout');
+        const lbSidebar = document.getElementById('lb-sidebar');
+
+        let lbZoom = 1, lbPanX = 0, lbPanY = 0;
+        let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+        function applyLightboxTransform() {
+            lbMediaWrap.style.transform = `translate(${lbPanX}px, ${lbPanY}px) scale(${lbZoom})`;
+            lbZoomReadout.textContent = `${Math.round(lbZoom * 100)}%`;
+        }
+
+        function resetLightboxZoom() {
+            lbZoom = 1;
+            lbPanX = 0;
+            lbPanY = 0;
+            applyLightboxTransform();
+        }
+
+        function populateLightbox(idx) {
+            lightboxIndex = (idx + ARTWORKS.length) % ARTWORKS.length;
+            const art = ARTWORKS[lightboxIndex];
+            setAmbientTarget(lightboxIndex);
+            resetLightboxZoom();
+
+            document.getElementById('lb-top-plate').textContent = art.plate;
+            document.getElementById('lb-top-title').textContent = art.title;
+            document.getElementById('lb-side-plate').textContent = `${art.plate} · ${art.year}`;
+            document.getElementById('lb-side-title').textContent = art.title;
+            document.getElementById('lb-side-medium').textContent = art.medium;
+            document.getElementById('lb-side-caption').textContent = `\u201C${art.caption}\u201D`;
+            document.getElementById('lb-side-desc').textContent = art.description;
+            document.getElementById('lb-side-insight').textContent = art.insight;
+
+            lbMediaWrap.innerHTML = `
+                <div class="artwork-canvas-box" style="background: transparent; max-height: 76vh;">
+                    <img class="artwork-img" src="${art.file}" alt="${art.title} by Mysha Namirah Fawnia"
+                         onerror="this.parentElement.classList.add('img-failed')">
+                    ${getFallbackSVG(art)}
+                </div>`;
+
+            document.getElementById('lb-palette').innerHTML = art.palette.map(sw => `
+                <button type="button" class="lb-swatch-row" onclick="copyHex('${sw.hex}', '${sw.name}')">
+                    <span class="lb-swatch-left">
+                        <span class="lb-swatch-chip" style="background-color:${sw.hex};"></span>
+                        <span>${sw.name}</span>
+                    </span>
+                    <span class="lb-swatch-hex">${sw.hex}</span>
+                </button>
+            `).join('');
+        }
+
+        function openLightbox(idx) {
+            populateLightbox(idx);
+            lightbox.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('lb-close').addEventListener('click', closeLightbox);
+        document.getElementById('lb-prev').addEventListener('click', () => populateLightbox(lightboxIndex - 1));
+        document.getElementById('lb-next').addEventListener('click', () => populateLightbox(lightboxIndex + 1));
+        document.getElementById('lb-zoom-in').addEventListener('click', () => {
+            lbZoom = Math.min(3, +(lbZoom + 0.35).toFixed(2));
+            applyLightboxTransform();
+        });
+        document.getElementById('lb-zoom-out').addEventListener('click', () => {
+            lbZoom = Math.max(1, +(lbZoom - 0.35).toFixed(2));
+            if (lbZoom === 1) { lbPanX = 0; lbPanY = 0; }
+            applyLightboxTransform();
+        });
+        document.getElementById('lb-zoom-reset').addEventListener('click', resetLightboxZoom);
+        document.getElementById('lb-toggle-info').addEventListener('click', () => {
+            lbSidebar.classList.toggle('is-collapsed');
+        });
+
+        lbViewport.addEventListener('dblclick', () => {
+            if (lbZoom > 1) {
+                resetLightboxZoom();
+            } else {
+                lbZoom = 2;
+                applyLightboxTransform();
+            }
+        });
+
+        lbViewport.addEventListener('wheel', e => {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.2 : -0.2;
+            lbZoom = Math.min(3, Math.max(1, +(lbZoom + delta).toFixed(2)));
+            if (lbZoom === 1) { lbPanX = 0; lbPanY = 0; }
+            applyLightboxTransform();
+        }, { passive: false });
+
+        lbViewport.addEventListener('mousedown', e => {
+            if (lbZoom <= 1) return;
+            isDragging = true;
+            dragStartX = e.clientX - lbPanX;
+            dragStartY = e.clientY - lbPanY;
+        });
+        window.addEventListener('mousemove', e => {
+            if (!isDragging) return;
+            lbPanX = e.clientX - dragStartX;
+            lbPanY = e.clientY - dragStartY;
+            applyLightboxTransform();
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        window.addEventListener('keydown', e => {
+            if (lightbox.classList.contains('is-open')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') populateLightbox(lightboxIndex + 1);
+                if (e.key === 'ArrowLeft') populateLightbox(lightboxIndex - 1);
+            } else if (currentMode === 'slider') {
+                if (e.key === 'ArrowRight') stepSlider(1);
+                if (e.key === 'ArrowLeft') stepSlider(-1);
+            }
+        });
+
+        /* =========================================================
+           7. SCROLL REVEALS, PROGRESS BAR & THEME TOGGLE
+        ========================================================= */
+        function observeReveals() {
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        const plateIdx = entry.target.dataset.plateObserver;
+                        if (plateIdx !== undefined) {
+                            setAmbientTarget(Number(plateIdx));
+                        }
+                    }
+                });
+            }, { threshold: 0.14 });
+
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        }
+
+        window.addEventListener('scroll', () => {
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
+            document.getElementById('scroll-progress').style.width = `${pct}%`;
+        }, { passive: true });
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const iconMoon = document.getElementById('theme-icon-moon');
+        const iconSun = document.getElementById('theme-icon-sun');
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            iconMoon.style.display = isDark ? 'none' : 'block';
+            iconSun.style.display = isDark ? 'block' : 'none';
+        });
+
+        /* =========================================================
+           8. CUSTOM MAGNETIC CURSOR (DESKTOP FINE POINTER)
+        ========================================================= */
+        const cDot = document.getElementById('cursor-dot');
+        const cRing = document.getElementById('cursor-ring');
+        const cText = document.getElementById('cursor-text');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let ringX = mouseX, ringY = mouseY;
+
+        if (window.matchMedia('(pointer: fine)').matches) {
+            document.body.classList.add('cursor-enabled');
+            window.addEventListener('mousemove', e => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+                cDot.style.left = `${mouseX}px`;
+                cDot.style.top = `${mouseY}px`;
+                cDot.classList.add('is-visible');
+                cRing.classList.add('is-visible');
+            }, { passive: true });
+
+            (function animateCursor() {
+                ringX += (mouseX - ringX) * 0.14;
+                ringY += (mouseY - ringY) * 0.14;
+                cRing.style.left = `${ringX}px`;
+                cRing.style.top = `${ringY}px`;
+                requestAnimationFrame(animateCursor);
+            })();
+        }
+
+        function bindCursorTargets() {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+            document.querySelectorAll('[data-cursor]').forEach(el => {
+                if (el.dataset.cursorBound) return;
+                el.dataset.cursorBound = '1';
+                el.addEventListener('mouseenter', () => {
+                    cText.textContent = el.dataset.cursor;
+                    cRing.classList.add('is-active');
+                });
+                el.addEventListener('mouseleave', () => {
+                    cRing.classList.remove('is-active');
+                });
+            });
+        }
+
+        /* =========================================================
+           9. AMBIENT WATERCOLOR CANVAS (MORPHS TO ACTIVE ARTWORK)
+        ========================================================= */
+        let ambientColors = ARTWORKS[0].ambientColors;
+
+        function setAmbientTarget(idx) {
+            if (ARTWORKS[idx]) {
+                activeArtworkIndex = idx;
+                ambientColors = ARTWORKS[idx].ambientColors;
+            }
+        }
+
+        function initAmbientCanvas() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const canvas = document.getElementById('ambient-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+
+            const resize = () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            };
+            resize();
+            window.addEventListener('resize', resize);
+
+            const blobs = [
+                { x: 0.22, y: 0.28, r: 280, vx: 0.00014, vy: 0.00009 },
+                { x: 0.80, y: 0.25, r: 310, vx: -0.00011, vy: 0.00012 },
+                { x: 0.38, y: 0.78, r: 270, vx: 0.00010, vy: -0.00012 },
+                { x: 0.76, y: 0.76, r: 250, vx: -0.00013, vy: -0.00009 }
+            ];
+
+            (function draw() {
+                ctx.clearRect(0, 0, w, h);
+                blobs.forEach((b, i) => {
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    if (b.x < 0.06 || b.x > 0.94) b.vx *= -1;
+                    if (b.y < 0.06 || b.y > 0.94) b.vy *= -1;
+
+                    const px = b.x * w + (mouseX - w / 2) * 0.025;
+                    const py = b.y * h + (mouseY - h / 2) * 0.025;
+                    const grad = ctx.createRadialGradient(px, py, 12, px, py, b.r);
+                    grad.addColorStop(0, ambientColors[i] || ambientColors[0]);
+                    grad.addColorStop(1, 'transparent');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(px, py, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                requestAnimationFrame(draw);
+            })();
+        }
+
+        /* =========================================================
+           10. INITIALIZATION
+        ========================================================= */
+        window.addEventListener('load', () => {
+            initAmbientCanvas();
+            renderGallery(currentMode);
+            observeReveals();
+            bindCursorTargets();
+
+            // Brisk split-curtain reveal (~1.1s)
+            setTimeout(() => {
+                document.getElementById('preloader').classList.add('is-open');
+            }, 1050);
+        });
+    </script>
+</body>
+</html>
